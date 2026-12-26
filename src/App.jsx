@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import Header from "./components/Header";
 import Section1 from "./components/Section1";
@@ -19,12 +19,28 @@ const CATEGORY_TO_SLUG = {
   "Books & Media": "books-media",
 };
 
+const WIDGET_SCRIPT_SRC = "https://chattermate.ai/widget/v1/loader.js";
+const WIDGET_AGENT_ID = "agt_7e6cce0a7fb16bec97293e0d";
+
 const App = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const existingScript = document.querySelector(
+      `script[src="${WIDGET_SCRIPT_SRC}"][data-agent="${WIDGET_AGENT_ID}"]`
+    );
+    if (existingScript) return;
+
+    const script = document.createElement("script");
+    script.src = WIDGET_SCRIPT_SRC;
+    script.async = true;
+    script.dataset.agent = WIDGET_AGENT_ID;
+    document.body.appendChild(script);
+  }, []);
 
   const handleOpenCollection = (categoryName = "All Products") => {
     const slug = CATEGORY_TO_SLUG[categoryName] || "all";
